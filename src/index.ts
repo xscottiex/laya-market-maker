@@ -1,18 +1,19 @@
 import { config } from "./config";
-import { startBlockFeed } from "./chain";
-import { Market } from "./market";
+import { HlPaperMarket } from "./hl";
 import { createModel } from "./model";
 import { Trader } from "./trader";
-import { log10 } from "./book";
 import { startServer } from "./server";
 
-const market = new Market();
-await market.init();
+const market = new HlPaperMarket();
 const model = createModel();
 
 const server = startServer(
-  { model: model.name, wallet: market.address, dryRun: config.dryRun, market: config.market, startedAt: Date.now() },
+  { model: `${model.name}${config.inverse ? "-inverse" : ""}`, wallet: market.address, dryRun: config.dryRun, market: `${config.hlCoin}-PERP`, startedAt: Date.now(), bankrollUsd: config.bankrollUsd },
   () => trader.history,
+  {
+    equity: () => trader.stats.equitySeries(),
+    calibration: () => trader.stats.calibration(),
+  },
 );
 const trader = new Trader(
   market,
@@ -22,20 +23,25 @@ const trader = new Trader(
     if (e.decision && !e.decision.late) {
       const p = e.decision.probabilities;
       const q = e.quote;
-      const quote = !q ? " NO QUOTE (cap or funds on both sides)" : ` ${q.side.toUpperCase()} ${q.size} @ ${q.price.toFixed(6)}${q.capped ? " capped" : ""}${q.status === "sim" ? " (sim)" : ` cancel ${q.cancel.length} ${q.txHash}`}`;
-      console.log(`#${e.block} ${e.mid.toFixed(6)} b${(p.buy * 100).toFixed(0)} s${(p.sell * 100).toFixed(0)} ${e.decision.latencyMs}ms${quote} pnl $${e.totals.pnlUsd}${t ? ` · read ${t.readMs}ms loop ${t.loopMs}ms` : ""}`);
+      const quote = !q ? " NO QUOTE (cap on both sides)" : ` ${q.side.toUpperCase()} ${q.size} @ ${q.price.toFixed(3)}${q.capped ? " capped" : ""} (sim)`;
+      console.log(`#${e.block} ${e.mid.toFixed(3)} b${(p.buy * 100).toFixed(0)} s${(p.sell * 100).toFixed(0)} ${e.decision.latencyMs}ms${quote} pnl $${e.totals.pnlUsd}${t ? ` · read ${t.readMs}ms loop ${t.loopMs}ms` : ""}`);
     }
   },
   (block, fill) => {
     server.broadcastFill(block, fill);
-    console.log(`#${block} FILL ${fill.side} ${fill.size} @ ${fill.price.toFixed(6)}${fill.simulated ? " (sim)" : ` order ${fill.orderId} ${fill.txHash}`}`);
-  },
-  (block, quote) => {
-    server.broadcastQuote(block, quote);
-    if (quote.status !== "placed") console.log(`#${block} ${quote.status.toUpperCase()} ${quote.side} @ ${quote.price.toFixed(6)} gas ${quote.gasMon.toFixed(6)} MON ${quote.txHash}`);
+    console.log(`#${block} FILL ${fill.side} ${fill.size} @ ${fill.price.toFixed(3)} (sim)`);
   },
 );
-trader.attachTradeFeed(log10(market.params.sizePrecision));
+trader.attachTradeFeed();
 
-console.log(`jev-trader · model=${model.name} · post-only ${config.quoteInsideTicks} tick inside the touch · horizon ${config.horizonBlocks} blocks · ${config.dryRun ? "DRY RUN" : `wallet ${market.address}`} · market ${config.market} · read ${config.readRpcUrl} · :${config.port}`);
-startBlockFeed((block) => trader.onBlock(block));
+console.log(`trader · model=${model.name} · post-only ${config.quoteInsideTicks} tick inside the touch · horizon ${config.horizonBlocks} intervals · PAPER · market ${config.hlCoin}-PERP · :${config.port}`);
+
+let block = 0;
+const timer = setInterval(() => {
+  if (trader.isHalted) {
+    clearInterval(timer);
+    console.error("halted after liquidation; the dashboard keeps serving history");
+    return;
+  }
+  trader.onBlock(++block);
+}, config.feedIntervalMs);

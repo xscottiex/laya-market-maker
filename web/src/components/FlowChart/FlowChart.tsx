@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { BlockEvent } from "@/lib/types";
-import { fmtConf, fmtMon, fmtPrice, fmtSigned, fmtSignedMon } from "@/lib/format";
+import { fmtConf, fmtQty, fmtPrice, fmtSigned, fmtSignedQty } from "@/lib/format";
 import { smoothPath } from "./smooth";
 import styles from "./FlowChart.module.css";
 
@@ -174,7 +174,7 @@ export default function FlowChart({
       ty,
       block: `#${e.block}`,
       price: fmtPrice(e.mid),
-      trade: side ? `FILL ${side} ${fmtMon(e.fill!.size, 0)}` : quoteText,
+      trade: side ? `FILL ${side} ${fmtQty(e.fill!.size, 0)}` : quoteText,
       tint: e.fill ? (e.fill.side === "buy" ? "var(--buy-ink)" : "var(--sell-ink)") : q ? (q.side === "buy" ? "var(--buy-ink)" : "var(--sell-ink)") : "var(--muted)",
       lat: e.decision && !e.decision.late ? `${Math.round(e.decision.latencyMs)} ms` : "late",
     };
@@ -201,8 +201,8 @@ export default function FlowChart({
   const stance =
     !pos || pos.side === "flat"
       ? "flat"
-      : `${pos.side} ${fmtMon(pos.size, Number.isInteger(pos.size) ? 0 : 3)}`;
-  const pnlMon = shown?.totals?.pnlMon ?? 0;
+      : `${pos.side} ${fmtQty(pos.size, Number.isInteger(pos.size) ? 0 : 3)}`;
+  const pnlQty = shown?.totals?.pnlQty ?? 0;
   const pnlPct = shown?.totals?.pnlPct ?? 0;
 
   return (
@@ -331,11 +331,11 @@ export default function FlowChart({
                 {fmtPrice(shown.mid)}
               </div>
               <div className={styles.sub}>
-                <span>MON/USDC</span>
-                <span>Kuru</span>
+                <span>HYPE-PERP</span>
+                <span>Hyperliquid</span>
                 <span>{stance}</span>
-                <span style={{ color: pnlMon >= 0 ? "var(--pnl-pos)" : "var(--pnl-neg)" }}>
-                  p&amp;l {fmtSignedMon(pnlMon, 3)} ({fmtSigned(pnlPct, 2)}%)
+                <span style={{ color: pnlQty >= 0 ? "var(--pnl-pos)" : "var(--pnl-neg)" }}>
+                  p&amp;l {fmtSignedQty(pnlQty, 3)} ({fmtSigned(pnlPct, 2)}%)
                 </span>
               </div>
             </div>

@@ -104,6 +104,30 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* ---- (3) position ---- */
+
+.kv {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 3px 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.k {
+  font-family: var(--font-sans), Inter, system-ui, sans-serif;
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--muted-2);
+}
+
+.v {
+  font-family: var(--font-mono), "Geist Mono", ui-monospace, monospace;
+  font-weight: 500;
+  font-size: 14px;
+  color: var(--ink);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .headline,
   .label,

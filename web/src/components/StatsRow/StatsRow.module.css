@@ -16,6 +16,16 @@
   white-space: nowrap;
 }
 
+.pnlUp {
+  color: var(--buy-ink);
+  font-weight: 600;
+}
+
+.pnlDown {
+  color: var(--sell-ink);
+  font-weight: 600;
+}
+
 .spacer {
   flex: 1;
 }

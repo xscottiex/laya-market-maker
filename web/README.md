@@ -1,6 +1,6 @@
-# Jev Trader — web
+# Laya Trader — web
 
-Next.js (App Router, TypeScript, CSS Modules — no Tailwind) frontend for Jev Trader:
+Next.js (App Router, TypeScript, CSS Modules — no Tailwind) frontend for Laya Trader:
 one AI trade decision every Monad block.
 
 ## Run

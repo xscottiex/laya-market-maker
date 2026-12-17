@@ -181,8 +181,9 @@ function parseMeta(raw: Record<string, unknown> | null): Meta | null {
     model: typeof raw.model === "string" ? raw.model : "",
     wallet: typeof raw.wallet === "string" ? raw.wallet : null,
     dryRun: Boolean(raw.dryRun),
-    market: typeof raw.market === "string" ? raw.market : "MON/USDC",
+    market: typeof raw.market === "string" ? raw.market : "HYPE-PERP",
     startedAt: typeof raw.startedAt === "number" ? raw.startedAt : Date.now(),
+    bankrollUsd: typeof raw.bankrollUsd === "number" ? raw.bankrollUsd : null,
   };
 }
 

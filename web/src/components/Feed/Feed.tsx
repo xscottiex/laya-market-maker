@@ -98,7 +98,7 @@ export default function Feed({ events }: { events: BlockEvent[] }) {
               detail = `${word} ${fmtSize(quote.size)} @ ${fmtPrice(quote.price)}${quote.capped ? " cap" : ""}`;
               detailMuted = quote.status === "reverted" || quote.status === "lost";
             } else if (decided) {
-              detail = "no quote";
+              detail = event.regime && !event.regime.suitable ? "stood down" : "no quote";
               detailMuted = true;
             }
 

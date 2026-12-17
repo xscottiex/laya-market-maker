@@ -1,10 +1,12 @@
-# Jev Trader — Product Spec
+# Laya Trader — Product Spec
+
+> Venue moved: Hyperliquid HYPE perp, paper trading. The Monad/Kuru/300 ms details below are the original design; the loop now runs on ~2 s intervals against the live Hyperliquid book with simulated orders.
 
 ## One line
 A live public dashboard showing an AI make a real trade decision on Monad every 300 ms block.
 
 ## What it is
-A single-page web app. A TypeSafe "Jev" model (a System One model: no text output, returns typed decisions with probabilities in ~100 ms) watches the MON-USDC order book on Kuru, Monad's on-chain exchange. Every block (300 ms) it answers one question: buy or sell. Every block is a real order from a real wallet, confirmed in the same block. The page shows this happening live.
+A single-page web app. A local "Laya" model (a System One model: no text output, returns typed decisions with probabilities in ~100 ms) watches the MON-USDC order book on Kuru, Monad's on-chain exchange. Every block (300 ms) it answers one question: buy or sell. Every block is a real order from a real wallet, confirmed in the same block. The page shows this happening live.
 
 ## Who it is for
 1. Crypto Twitter, via a 20-second screen-recorded clip and a link. They have three seconds to get it.
@@ -12,7 +14,7 @@ A single-page web app. A TypeSafe "Jev" model (a System One model: no text outpu
 
 ## The message
 Primary: "This AI makes a real trade decision every 300 ms on Monad."
-Secondary punchline: "The AI costs less than the gas." (Jev inference for an hour ≈ $0.20; gas for the same hour ≈ $2–5.)
+Secondary punchline: "The AI costs less than the gas." (Local Laya inference costs nothing to run; gas for the same hour is a few dollars.)
 Nothing on screen may compete with these two lines.
 
 ## Design principles
@@ -26,9 +28,9 @@ Nothing on screen may compete with these two lines.
 ## Layout (desktop 16:9 primary; mobile stacks vertically in the same order)
 
 1. Header strip
-   - Title (working name: Jev Trader), live indicator dot, "block 105,416,201" ticking every 300 ms.
+   - Title (working name: Laya Trader), live indicator dot, "block 105,416,201" ticking every 300 ms.
    - Wallet address, truncated, with copy and explorer link.
-   - Model badge: "jev-latest" (or "stand-in" in amber).
+   - Model badge: "laya-english" (or "stand-in" in amber).
    - Uptime.
 
 2. Hero: price chart
@@ -46,10 +48,10 @@ Nothing on screen may compete with these two lines.
    - Blocks seen
    - Decisions made
    - Trades executed
-   - Jev spend (USD, four decimals)
+   - Model spend (USD, four decimals, zero for local Laya)
    - Gas spend (MON and USD)
    - P&L (MON and %). Red or green. No smoothing, no hiding.
-   Jev spend and gas spend sit adjacent so the "AI costs less than gas" comparison is visual without a caption.
+   Model spend and gas spend sit adjacent so the "AI costs less than gas" comparison is visual without a caption.
 
 5. Trade tape
    - Last 12 fills: block, side, size, price, decision latency, tx hash (link).
@@ -57,7 +59,7 @@ Nothing on screen may compete with these two lines.
 
 6. Footer
    - One-line disclaimer: experimental demo, tiny bankroll, not financial advice, the model is not trying to be profitable.
-   - Credits and links: TypeSafe (Jev), Monad, Kuru, source repo. Credit, not co-branding.
+   - Credits and links: Convai Innovations (Laya), Monad, Kuru, source repo. Credit, not co-branding.
 
 ## States
 - Live: everything above.
@@ -80,7 +82,7 @@ Nothing on screen may compete with these two lines.
 - decision: action (buy | sell; hold only when late), probabilities {buy, sell, hold}, upIn10 (= buy probability), latencyMs, late (bool)
 - fill (optional): side, size, price, txHash, gasMon
 - position: side, size, entryPrice, unrealizedMon
-- totals: blocks, decisions, trades, jevUsd, gasMon, gasUsd, pnlMon, pnlPct, lateBlocks
+- totals: blocks, decisions, trades, model spend (`jevUsd`, zero for Laya), gasMon, gasUsd, pnlMon, pnlPct, lateBlocks
 
 ## Non-goals
 - No comparison with other models. One model, one market.

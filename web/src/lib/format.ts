@@ -11,9 +11,9 @@ export function fmtInt(n: number | null | undefined): string {
   return INT.format(Math.round(safe(n)));
 }
 
-/** 0.0222354 -> "0.022235" (6 decimals, MON/USDC ticks) */
+/** 77.495 -> "77.495" (3 decimals, HYPE ticks) */
 export function fmtPrice(n: number | null | undefined): string {
-  return safe(n).toFixed(6);
+  return safe(n).toFixed(3);
 }
 
 /** 0.0045 -> "$0.0045"; negatives -> "-$0.0045" */
@@ -22,9 +22,9 @@ export function fmtUsd(n: number | null | undefined, d = 4): string {
   return `${v < 0 ? "-" : ""}$${Math.abs(v).toFixed(d)}`;
 }
 
-/** 0.0213 -> "0.021 MON" */
-export function fmtMon(n: number | null | undefined, d = 3): string {
-  return `${safe(n).toFixed(d)} MON`;
+/** 0.5 -> "0.500 HYPE" */
+export function fmtQty(n: number | null | undefined, d = 3): string {
+  return `${safe(n).toFixed(d)} HYPE`;
 }
 
 /** 0.62 -> "62%" */
@@ -43,9 +43,9 @@ export function fmtSigned(n: number | null | undefined, d = 3): string {
   return `${v >= 0 ? "+" : "-"}${Math.abs(v).toFixed(d)}`;
 }
 
-/** -0.0012 -> "-0.001 MON"; 0.003 -> "+0.003 MON" */
-export function fmtSignedMon(n: number | null | undefined, d = 3): string {
-  return `${fmtSigned(n, d)} MON`;
+/** -0.0012 -> "-0.001 HYPE"; 0.003 -> "+0.003 HYPE" */
+export function fmtSignedQty(n: number | null | undefined, d = 3): string {
+  return `${fmtSigned(n, d)} HYPE`;
 }
 
 /** 0.0012 (a ratio) -> "+0.12%" */
@@ -91,5 +91,5 @@ export function shortTx(h: string | null | undefined): string {
 }
 
 export function txUrl(h: string): string {
-  return `https://monadvision.com/tx/${h}`;
+  return `https://app.hypurrscan.io/tx/${h}`;
 }

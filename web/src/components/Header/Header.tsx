@@ -43,12 +43,14 @@ export default function Header({ meta, latest, connection }: HeaderProps) {
   }, [wallet]);
 
   const model = meta?.model ?? null;
-  const isJev = (model ?? "").toLowerCase().startsWith("jev");
+  const isLiveModel = /^(jev|laya)/i.test(model ?? "");
+  const regime = latest?.regime ?? null;
+  const suitable = !regime || regime.suitable;
   const offline = OFFLINE_LABEL[connection] ?? null;
 
   return (
     <div className={styles.header}>
-      <span className={styles.brand}>‖ Jev Trader</span>
+      <span className={styles.brand}>‖ Laya Trader</span>
 
       <span className={styles.block}>block {latest ? fmtInt(latest.block) : "-"}</span>
 
@@ -71,13 +73,25 @@ export default function Header({ meta, latest, connection }: HeaderProps) {
         <span
           className={styles.badge}
           style={{
-            background: isJev
+            background: isLiveModel
               ? "var(--badge-jev-bg)"
               : "var(--badge-standin-bg)",
-            color: isJev ? "var(--badge-jev-fg)" : "var(--badge-standin-fg)",
+            color: isLiveModel ? "var(--badge-jev-fg)" : "var(--badge-standin-fg)",
           }}
         >
           {model}
+        </span>
+      ) : null}
+      {regime ? (
+        <span
+          className={styles.badge}
+          title={suitable ? "spread and depth look tradeable" : regime.reasons.join("; ")}
+          style={{
+            background: suitable ? "var(--badge-jev-bg)" : "var(--badge-standin-bg)",
+            color: suitable ? "var(--badge-jev-fg)" : "var(--badge-standin-fg)",
+          }}
+        >
+          {suitable ? "market OK" : "stood down"}
         </span>
       ) : null}
     </div>

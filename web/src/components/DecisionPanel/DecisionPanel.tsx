@@ -1,7 +1,7 @@
 "use client";
 
 import type { BlockEvent } from "@/lib/types";
-import { fmtPct } from "@/lib/format";
+import { fmtQty, fmtPct, fmtPrice, fmtUsd } from "@/lib/format";
 import styles from "./DecisionPanel.module.css";
 
 export interface DecisionPanelProps {
@@ -68,12 +68,18 @@ export default function DecisionPanel({ latest }: DecisionPanelProps) {
     : "var(--late-ink)";
   const headlinePct = chosen ? fmtPct(probs[chosen]) : "";
 
+  const position = latest?.position ?? null;
+  const totals = latest?.totals ?? null;
+  const flat = !position || position.side === "flat";
+  const unreal = position ? position.unrealizedUsd : null;
+  const realized = totals ? totals.realizedUsd : null;
+
   return (
     <div className={styles.panel}>
       <section className={styles.section}>
         <div className={styles.sectionLabel}>STANDING ORDER</div>
         <div className={styles.order}>
-          {"> post a bid or an ask on Kuru's MON/USDC book. every block. no abstaining."}
+          {"> post a bid or an ask on Hyperliquid's HYPE perp book. every interval. no abstaining."}
         </div>
       </section>
 
@@ -105,6 +111,42 @@ export default function DecisionPanel({ latest }: DecisionPanelProps) {
           fill={chosen === "sell" ? "var(--sell-bar)" : "var(--sell-bar-dim)"}
           pct={pctOf(probs.sell)}
         />
+      </section>
+
+      <section className={styles.section}>
+        <div className={`${styles.sectionLabel} ${styles.sectionLabelGap}`}>
+          POSITION
+        </div>
+        <div className={styles.kv}>
+          <span className={styles.k}>side</span>
+          <span className={styles.v}>
+            {flat ? "flat" : `${position.side} ${fmtQty(position.size, 1)}`}
+          </span>
+        </div>
+        <div className={styles.kv}>
+          <span className={styles.k}>entry</span>
+          <span className={styles.v}>
+            {!flat && position.entryPrice !== null ? fmtPrice(position.entryPrice) : "-"}
+          </span>
+        </div>
+        <div className={styles.kv}>
+          <span className={styles.k}>unrealized</span>
+          <span
+            className={styles.v}
+            style={{ color: (unreal ?? 0) >= 0 ? "var(--buy-ink)" : "var(--sell-ink)" }}
+          >
+            {unreal !== null ? fmtUsd(unreal) : "-"}
+          </span>
+        </div>
+        <div className={styles.kv}>
+          <span className={styles.k}>realized</span>
+          <span
+            className={styles.v}
+            style={{ color: (realized ?? 0) >= 0 ? "var(--buy-ink)" : "var(--sell-ink)" }}
+          >
+            {realized !== null ? fmtUsd(realized) : "-"}
+          </span>
+        </div>
       </section>
     </div>
   );

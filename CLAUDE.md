@@ -114,12 +114,12 @@ For more information, read the Bun API docs in `node_modules/bun-types/docs/**.m
 
 The demo exists to support this tweet. Every design or strategy change must keep all four claims true:
 
-> I built a trading bot with Jev!
+> I built a trading bot with Laya!
 >
-> Jev decides if it should "buy" or "sell", given the price feed of an asset pair, and executes real trades.
+> Laya decides if it should "buy" or "sell", given the price feed of an asset pair, and paper trades it live.
 >
-> It uses Monad to place the orders on Kuru's on-chain order book in every 300ms block.
+> It watches the HYPE perp book on Hyperliquid and answers every couple of seconds.
 >
 > Demo link: https://jev-trader.vercel.app
 
-Non-negotiables: Jev makes the buy/sell call (not code), from the price feed; real trades from a real wallet; an order placed on Kuru's on-chain book every 300 ms block; the demo is the live dashboard. Never decide every N blocks. No middle dots, em dashes or en dashes in any rendered text. No blinking or pulsing indicators.
+Non-negotiables: Laya makes the buy/sell call (not code), from the price feed; paper trading only, no wallet, nothing signed; a decision every interval (~2 s); the demo is the live dashboard. No middle dots, em dashes or en dashes in any rendered text. No blinking or pulsing indicators.
